@@ -1,0 +1,23 @@
+{% extends 'layout.html' %}
+{% block title %}Panel Admin{% endblock %}
+
+{% block body %}
+<h2>Panel de Administración</h2>
+<form method="POST" action="{{ url_for('admin') }}">
+    <label>Nombre:</label><br>
+    <input type="text" name="nombre" required><br>
+    <label>Apellido:</label><br>
+    <input type="text" name="apellido" required><br>
+    <label>Email:</label><br>
+    <input type="email" name="email" required><br>
+    <label>Contraseña:</label><br>
+    <input type="password" name="password" required><br>
+    <label>Rol:</label><br>
+    <select name="rol" required>
+        <option value="alumno">Alumno</option>
+        <option value="profesor">Profesor</option>
+        <option value="admin">Admin</option>
+    </select><br><br>
+    <button type="submit">Crear Usuario</button>
+</form>
+{% endblock %}

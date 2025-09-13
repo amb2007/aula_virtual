@@ -1,0 +1,41 @@
+{% extends 'layout.html' %}
+{% block title %}Aula Virtual{% endblock %}
+
+{% block body %}
+<h2>{{ clase.nombre }} - Aula Virtual</h2>
+<p>{{ clase.descripcion }}</p>
+
+<h3>Materiales</h3>
+<ul>
+{% for m in materiales %}
+    <li>
+        <a href="{{ m.url }}" target="_blank">{{ m.titulo }}</a> ({{ m.tipo }})
+    </li>
+{% endfor %}
+</ul>
+
+{% if session['rol'] == 'profesor' %}
+<h4>Subir nuevo material</h4>
+<form method="POST" action="{{ url_for('subir_material', clase_id=clase.id) }}" enctype="multipart/form-data">
+    <label>Título:</label><br>
+    <input type="text" name="titulo" required><br>
+    <label>Descripción:</label><br>
+    <textarea name="descripcion"></textarea><br>
+    <label>Archivo:</label><br>
+    <input type="file" name="archivo" required><br><br>
+    <button type="submit">Subir</button>
+</form>
+{% endif %}
+
+<h3>Comentarios</h3>
+<ul>
+{% for c in comentarios %}
+    <li><b>{{ c.nombre }} {{ c.apellido }}:</b> {{ c.mensaje }} <i>({{ c.fecha }})</i></li>
+{% endfor %}
+</ul>
+
+<form method="POST" action="{{ url_for('comentar', clase_id=clase.id) }}">
+    <textarea name="mensaje" required></textarea><br>
+    <button type="submit">Publicar</button>
+</form>
+{% endblock %}
