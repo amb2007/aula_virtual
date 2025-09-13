@@ -1,0 +1,17 @@
+<header>
+  <h1>Aula Virtual</h1>
+  <nav>
+    <a href="{{ url_for('index') }}">Inicio</a>
+    {% if session.get('rol') == 'admin' %}
+    <a href="{{ url_for('admin') }}">Admin</a>
+    {% elif session.get('rol') == 'profesor' %}
+    <a href="{{ url_for('profesor') }}">Profesor</a>
+    {% elif session.get('rol') == 'alumno' %}
+    <a href="{{ url_for('alumno') }}">Alumno</a>
+    {% endif %} {% if session.get('usuario') %}
+    <a href="{{ url_for('logout') }}">Salir</a>
+    {% else %}
+    <a href="{{ url_for('login') }}">Login</a>
+    {% endif %}
+  </nav>
+</header>

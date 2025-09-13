@@ -1,0 +1,192 @@
+DROP DATABASE IF EXISTS classroom;
+CREATE DATABASE classroom;
+USE classroom;
+
+-- ====================
+-- TABLAS BASE
+-- ====================
+
+-- Usuarios
+CREATE TABLE usuarios (
+  id INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(100) NOT NULL,
+  apellido VARCHAR(100) NOT NULL,
+  email VARCHAR(100) NOT NULL,
+  contraseña VARCHAR(255) NOT NULL,
+  rol ENUM('alumno','profesor','admin') NOT NULL,
+  fecha_registro DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Clases
+CREATE TABLE clases (
+  id INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(100) NOT NULL,
+  descripcion TEXT,
+  codigo_clase VARCHAR(20) NOT NULL,
+  profesor_id INT NOT NULL,
+  fecha_creacion DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY (codigo_clase),
+  FOREIGN KEY (profesor_id) REFERENCES usuarios (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Evaluaciones
+CREATE TABLE evaluaciones (
+  id INT NOT NULL AUTO_INCREMENT,
+  clase_id INT NOT NULL,
+  titulo VARCHAR(100) NOT NULL,
+  descripcion TEXT,
+  fecha_creacion DATETIME DEFAULT CURRENT_TIMESTAMP,
+  fecha_limite DATETIME DEFAULT NULL,
+  PRIMARY KEY (id),
+  FOREIGN KEY (clase_id) REFERENCES clases (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Entregas
+CREATE TABLE entregas (
+  id INT NOT NULL AUTO_INCREMENT,
+  evaluacion_id INT NOT NULL,
+  alumno_id INT NOT NULL,
+  respuesta TEXT,
+  fecha_entrega DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY (evaluacion_id, alumno_id),
+  FOREIGN KEY (evaluacion_id) REFERENCES evaluaciones (id) ON DELETE CASCADE,
+  FOREIGN KEY (alumno_id) REFERENCES usuarios (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ====================
+-- TABLAS DEPENDIENTES
+-- ====================
+
+-- Calificaciones
+CREATE TABLE calificaciones (
+  id INT NOT NULL AUTO_INCREMENT,
+  entrega_id INT NOT NULL,
+  nota DECIMAL(5,2) DEFAULT NULL,
+  observaciones TEXT,
+  PRIMARY KEY (id),
+  FOREIGN KEY (entrega_id) REFERENCES entregas (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Clase_Alumnos
+CREATE TABLE clase_alumnos (
+  id INT NOT NULL AUTO_INCREMENT,
+  clase_id INT NOT NULL,
+  alumno_id INT NOT NULL,
+  fecha_union DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY (clase_id, alumno_id),
+  FOREIGN KEY (clase_id) REFERENCES clases (id) ON DELETE CASCADE,
+  FOREIGN KEY (alumno_id) REFERENCES usuarios (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Materiales
+CREATE TABLE materiales (
+  id INT NOT NULL AUTO_INCREMENT,
+  clase_id INT NOT NULL,
+  titulo VARCHAR(100) NOT NULL,
+  descripcion TEXT,
+  tipo ENUM('pdf','video','link') NOT NULL,
+  url TEXT NOT NULL,
+  fecha_subida DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  FOREIGN KEY (clase_id) REFERENCES clases (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Comentarios (chat de clase)
+CREATE TABLE comentarios (
+  id INT NOT NULL AUTO_INCREMENT,
+  clase_id INT NOT NULL,
+  usuario_id INT NOT NULL,
+  mensaje TEXT NOT NULL,
+  fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  FOREIGN KEY (clase_id) REFERENCES clases (id) ON DELETE CASCADE,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ====================
+-- DATOS DE EJEMPLO
+-- ====================
+
+INSERT INTO usuarios VALUES
+(1,'Lucía','Gómez','lucia@gmail.com','1234','profesor','2025-09-02 08:34:08'),
+(2,'Carlos','Pérez','carlos@gmail.com','1234','alumno','2025-09-02 08:34:08'),
+(3,'Ana','Martínez','ana@gmail.com','1234','alumno','2025-09-02 08:34:08'),
+(4,'Pedro','Ruiz','pedro@gmail.com','1234','profesor','2025-09-02 08:34:08'),
+(5,'Laura','López','laura@gmail.com','1234','admin','2025-09-02 08:34:08');
+
+INSERT INTO clases VALUES
+(1,'Matemáticas I','Clase básica de matemáticas.','MAT123',1,'2025-09-02 08:34:08'),
+(2,'Historia Universal','Desde la prehistoria hasta la actualidad.','HIS456',4,'2025-09-02 08:34:08');
+
+INSERT INTO evaluaciones VALUES
+(1,1,'Examen 1 - Álgebra','Primer examen del curso.','2025-09-02 08:34:08','2025-09-30 00:00:00'),
+(2,2,'Evaluación Edad Media','Examen sobre la Edad Media.','2025-09-02 08:34:08','2025-10-05 00:00:00');
+
+INSERT INTO entregas VALUES
+(1,1,2,'Respuestas del alumno Carlos al examen 1','2025-09-02 08:34:08'),
+(2,1,3,'Respuestas del alumno Ana al examen 1','2025-09-02 08:34:08'),
+(3,2,3,'Respuestas del alumno Ana sobre Edad Media','2025-09-02 08:34:08');
+
+INSERT INTO calificaciones VALUES
+(1,1,8.50,'Buen trabajo, pero faltó justificar.'),
+(2,2,9.00,'Excelente resolución.'),
+(3,3,7.50,'Bien, aunque faltó desarrollo en una pregunta.');
+
+INSERT INTO clase_alumnos VALUES
+(1,1,2,'2025-09-02 08:34:08'),
+(2,1,3,'2025-09-02 08:34:08'),
+(3,2,3,'2025-09-02 08:34:08');
+
+INSERT INTO materiales VALUES
+(1,1,'Álgebra Básica','Material PDF con ejercicios.','pdf','https://ejemplo.com/algebra.pdf','2025-09-02 08:34:08'),
+(2,1,'Video Teorema de Pitágoras','Explicación en video.','video','https://youtube.com/teorema','2025-09-02 08:34:08'),
+(3,2,'PDF Edad Media','Resumen de la Edad Media.','pdf','https://ejemplo.com/edadmedia.pdf','2025-09-02 08:34:08');
+
+
+-- ====================
+-- DATOS NUEVOS
+-- ====================
+
+
+-- ======== USUARIOS ========
+INSERT INTO usuarios (nombre, apellido, email, contraseña, rol) VALUES
+('Marta','Santos','marta@gmail.com','1234','alumno'),
+('Jorge','Ramírez','jorge@gmail.com','1234','alumno'),
+('Sofía','Vega','sofia@gmail.com','1234','profesor'),
+('Diego','Torres','diego@gmail.com','1234','alumno'),
+('Elena','Molina','elena@gmail.com','1234','profesor');
+
+-- ======== CLASES ========
+INSERT INTO clases (nombre, descripcion, codigo_clase, profesor_id) VALUES
+('Física I','Principios de física básica.','FIS101',3),
+('Química General','Fundamentos de química.','QUI201',5),
+('Literatura Universal','Análisis de grandes obras literarias.','LIT301',1);
+
+-- ======== EVALUACIONES ========
+INSERT INTO evaluaciones (clase_id, titulo, descripcion, fecha_limite) VALUES
+(1,'Examen de Cinemática','Preguntas sobre movimiento rectilíneo y curvilíneo.','2025-10-15 23:59:00'),
+(2,'Examen de Ácidos y Bases','Evaluación de conceptos químicos.','2025-10-20 23:59:00'),
+(3,'Ensayo sobre Shakespeare','Análisis de Hamlet.','2025-10-25 23:59:00');
+
+-- ======== ENTREGAS ========
+INSERT INTO entregas (evaluacion_id, alumno_id, respuesta) VALUES
+(1,2,'Resolución de ejercicios de cinemática.'),
+(1,4,'Trabajo sobre leyes del movimiento.'),
+(2,6,'Respuestas sobre ácidos y bases.'),
+(2,2,'Ejercicios de química general.'),
+(3,3,'Ensayo sobre Hamlet.'),
+(3,4,'Ensayo analizando Romeo y Julieta.');
+
+-- ======== CALIFICACIONES ========
+INSERT INTO calificaciones (entrega_id, nota, observaciones) VALUES
+(4,8.00,'Buen desarrollo, faltó explicar un paso.'),
+(5,9.50,'Excelente análisis de la obra.'),
+(6,7.75,'Se entendió la idea, pero hay errores de interpretación.'),
+(1,8.50,'Correcto, pero mejorar la presentación.'),
+(2,7.00,'Algunos errores conceptuales en cinemática.'),
+(3,9.00,'Muy bien aplicado los conceptos de química.');
