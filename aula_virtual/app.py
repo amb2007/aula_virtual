@@ -14,7 +14,7 @@ app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 # Config MySQL
 app.config['MYSQL_HOST'] = 'localhost'
 app.config['MYSQL_USER'] = 'root'
-app.config['MYSQL_PASSWORD'] = '1234'
+app.config['MYSQL_PASSWORD'] = 'Agustin-2007'
 app.config['MYSQL_DB'] = 'classroom'
 conexion = MySQL(app)
 # ------------------- LOGIN -------------------
@@ -219,5 +219,7 @@ def comentar(clase_id):
 
 
 if __name__ == '__main__':
+    context = ('certs/cert.pem', 'certs/key.pem')
+    app.run(host='0.0.0.0', port=5000, ssl_context=context, debug=True)
     app.register_error_handler(404, pagina_no_encontrada)
     app.run(debug=True, port=5000)
